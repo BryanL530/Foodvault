@@ -33,9 +33,10 @@ class UserApi(views.APIView):
         return resp
 
     def get(self, request):
-        if request.user is not None:
-            return response.Response(request.user)
-        return response.Response('Not yet implemented')
+        if not request.user.is_authenticated:
+            return response.Response({'message': 'User not logged in'}, status=status.HTTP_401_UNAUTHORIZED)
+        serializer = UserSerializer(instance=request.user)
+        return response.Response(data=serializer.data)
     def put(self, request):
         return response.Response('Not yet implemented')
     def delete(self, reqeust):
